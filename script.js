@@ -131,9 +131,7 @@ if (mobileToggle) {
 // ---------- Render courses ----------
 const TAG_CLASS = ["", "l2", "l3"];
 function renderCourses() {
-  const grid = document.getElementById("courseGrid");
-  if (!grid) return;
-  grid.innerHTML = COURSES.map((c, i) => `
+  const cardHtml = COURSES.map((c, i) => `
     <div class="card">
       <span class="tag ${TAG_CLASS[i]}">${esc(c.level)}</span>
       <h3>${esc(c.title)}</h3>
@@ -143,6 +141,10 @@ function renderCourses() {
       <ol class="modules">${c.modules.map(m => `<li>${esc(m)}</li>`).join("")}</ol>
       <a class="btn small blue" data-page="register">Enroll in this course</a>
     </div>`).join("");
+  const grid = document.getElementById("courseGrid");
+  if (grid) grid.innerHTML = cardHtml;
+  const homeGrid = document.getElementById("homeCourseGrid");
+  if (homeGrid) homeGrid.innerHTML = cardHtml;
 }
 function renderVideos() {
   const grid = document.getElementById("videoGrid");
