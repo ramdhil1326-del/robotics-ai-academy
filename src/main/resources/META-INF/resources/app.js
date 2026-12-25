@@ -56,12 +56,31 @@ function show(page) {
   window.scrollTo(0, 0);
 }
 
-document.querySelectorAll("a[data-page]").forEach((a) =>
-  a.addEventListener("click", (e) => { e.preventDefault(); show(a.dataset.page); }));
+document.querySelectorAll("[data-page]").forEach((el) =>
+  el.addEventListener("click", (e) => { e.preventDefault(); show(el.dataset.page); }));
 
 const mobileToggle = $("mobileToggle");
 if (mobileToggle) mobileToggle.addEventListener("click", () =>
   document.querySelector("nav").classList.toggle("show"));
+
+// Video playback: swap the play button for a YouTube iframe (delegated,
+// bound once; videoGrid's contents are re-rendered, so delegation is required).
+$("videoGrid").addEventListener("click", (e) => {
+  const play = e.target.closest(".play");
+  if (!play) return;
+  const holder = play.closest(".video");
+  const id = holder.dataset.id;
+  if (!id) {
+    // No YouTube ID configured for this demo yet: show a notice instead
+    // of embedding a broken video.
+    holder.innerHTML = `<div class="video-empty">No video available yet — the
+      YouTube ID for this demo has not been set.</div>`;
+    return;
+  }
+  holder.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}"
+    title="${holder.dataset.title}" allow="accelerometer; autoplay; clipboard-write;
+    encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+});
 
 /* ---------- catalog rendering ---------- */
 function courseCard(c) {
@@ -104,17 +123,6 @@ function renderCatalog() {
   $("examIntro").textContent =
     "Log in first. You need " + CONTENT.passMark + "% or higher to pass. " +
     "Your certificate is issued immediately after a pass.";
-
-  // Video playback: swap the play button for an iframe (delegated handler).
-  $("videoGrid").addEventListener("click", (e) => {
-    const play = e.target.closest(".play");
-    if (!play) return;
-    const holder = play.closest(".video");
-    const id = holder.dataset.id;
-    holder.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}"
-      title="${holder.dataset.title}" allow="accelerometer; autoplay; clipboard-write;
-      encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-  });
 }
 
 /* ---------- auth ---------- */
@@ -195,10 +203,10 @@ async function renderDashboard() {
     b.addEventListener("click", async () => {
       try {
         const updated = await api("POST", "/api/me/enrollments/" + b.dataset.paid + "/mark-paid");
-        msg($("loginMsg"), "Payment confirmed for " + updated.courseTitle + ".", true);
+        msg($("dashMsg"), "Payment confirmed for " + updated.courseTitle + ".", true);
         renderDashboard();
       } catch (err) {
-        msg($("loginMsg"), err.message, false);
+        msg($("dashMsg"), err.message, false);
       }
     }));
 }
@@ -227,8 +235,10 @@ async function renderExamPage() {
       return;
     }
     if (papers.length > 1) {
-      // One exam at a time; let the student pick which.
+      // One exam at a time; let the student pick which. The picker lives in
+      // examArea but outside the paper box, so openExam() won't wipe it.
       const select = document.createElement("select");
+      select.className = "exam-picker";
       select.innerHTML = papers.map((p) =>
         `<option value="${p.courseId}">${p.courseTitle}</option>`).join("");
       select.addEventListener("change", () => openExam(select.value, papers));
@@ -247,7 +257,15 @@ async function openExam(courseId, papers) {
   let paper = papers ? papers.find((p) => p.courseId === courseId) : null;
   if (!paper) paper = await api("GET", "/api/me/exam/" + courseId);
   const area = $("examArea");
-  area.innerHTML = `
+  // The paper box is re-rendered in place so the course picker (if any)
+  // stays mounted above it.
+  let box = area.querySelector(".exam-paper");
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "exam-paper";
+    area.appendChild(box);
+  }
+  box.innerHTML = `
     <h2>${paper.courseTitle} — Final Exam (${paper.questions.length} questions, ${CONTENT.passMark}% to pass)</h2>
     ${paper.questions.map((q, i) => `
       <div class="q"><p>${i + 1}. ${q.question}</p>
@@ -380,6 +398,17 @@ async function claimInternship() {
 
 /* ---------- boot ---------- */
 window.addEventListener("DOMContentLoaded", async () => {
+  // Printing: the stylesheet only paints section.page.print, so scope the
+  // print to the section that is currently shown and holds a certificate.
+  window.addEventListener("beforeprint", () => {
+    document.querySelectorAll("section.page.show .certificate")
+      .forEach((c) => c.closest("section.page").classList.add("print"));
+  });
+  window.addEventListener("afterprint", () => {
+    document.querySelectorAll("section.page.print")
+      .forEach((s) => s.classList.remove("print"));
+  });
+
   $("yr").textContent = new Date().getFullYear();
   try {
     CONTENT = await api("GET", "/api/content");
