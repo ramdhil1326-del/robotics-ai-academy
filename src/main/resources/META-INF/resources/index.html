@@ -51,7 +51,7 @@
 <section id="courses" class="page">
   <div class="wrap">
     <h1>Courses &amp; Fees</h1>
-    <p>Three levels of robotics classes. Fees are in USD. Enroll through the Register page.</p>
+    <p>Three levels of robotics classes. Enroll through the Register page.</p>
     <div class="grid" id="courseGrid"></div>
   </div>
 </section>
@@ -62,7 +62,7 @@
     <h1>Demo Videos</h1>
     <p>Preview the robots and labs before you enroll.</p>
     <div class="grid" id="videoGrid"></div>
-    <div class="notice">Add your own YouTube video IDs in the <strong>VIDEOS</strong> list in <code>script.js</code>.</div>
+    <div class="notice">Videos are served by the backend API. To embed a real video, set its <strong>YouTube ID</strong> in the catalog (<code>ContentConfig</code> in <code>src/main/java/com/robotech/academy/config/</code>).</div>
   </div>
 </section>
 
@@ -124,7 +124,7 @@
 <section id="exam" class="page">
   <div class="wrap" style="max-width:820px">
     <h1>Final Exam &amp; Certificate</h1>
-    <p>Log in first. You need 70% or higher to pass. Your certificate is issued immediately after a pass.</p>
+    <p id="examIntro">Log in first. You need 70% or higher to pass. Your certificate is issued immediately after a pass.</p>
     <div class="msg" id="examMsg"></div>
     <div id="examArea"></div>
     <div id="certArea"></div>
@@ -148,7 +148,7 @@
     <p>Top-performing students are invited to a paid R&amp;D internship in our lab. Eligibility is based on exam results.</p>
     <div class="card" style="margin-top:20px">
       <h3>Eligibility</h3>
-      <p>You must have passed at least one course with a score of <strong>80% or higher</strong>. Your progress is checked against your exam results in My Account.</p>
+      <p>You must have passed at least one course with a score of <strong><span id="intMinScore">80%</span> or higher</strong>. Your progress is checked against your exam results in My Account.</p>
     </div>
     <div class="msg" id="intMsg"></div>
     <div id="intArea" style="margin-top:20px"></div>
@@ -157,9 +157,9 @@
 </section>
 
 <footer>
-  <div class="wrap">© <span id="yr"></span> RoboTech Academy · Robotics Classes · Contact: info@yourdomain.com</div>
+  <div class="wrap">© <span id="yr"></span> <span id="footName">RoboTech Academy</span> · Robotics Classes · Contact: <span id="contact">info@yourdomain.com</span></div>
 </footer>
 
-<script src="script.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
