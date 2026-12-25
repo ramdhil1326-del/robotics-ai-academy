@@ -1,0 +1,13 @@
+target/
+.quarkus/
+.idea/
+.vscode/
+*.log
+.git/
+.github/
+.gitignore
+README.md
+render.yaml
+mvnw
+mvnw.cmd
+.mvn/
