@@ -15,8 +15,7 @@ services:
     buildCommand: mvn -B -DskipTests package
     startCommand: java -jar target/quarkus-app/quarkus-run.jar
     healthCheckPath: /q/health
-    autoDeploy:
-      enabled: true
+    autoDeploy: true
     envVars:
       - key: JAVA_VERSION
         value: "17"
