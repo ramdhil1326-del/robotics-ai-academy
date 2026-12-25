@@ -62,6 +62,29 @@ Run the end-to-end API tests (Quarkus + REST Assured):
 mvn test
 ```
 
+## Hosting
+
+The whole site is one web service: the Quarkus app serves the SPA at `/` and
+the API under `/api/**`, so a single instance hosts everything.
+
+**Render (recommended)** — the repo ships a blueprint, `render.yaml`, with a
+free-tier web service (Maven build, `java -jar` start, `/q/health` health
+check, auto-deploy on push to `main`). To use it:
+
+1. Open [render.com](https://render.com) → dashboard → **New** → **Blueprint**.
+2. Connect the `robotics-ai-academy` repository.
+3. Select the `robo-tech-academy` service; Render provisions, builds and
+   deploys it.
+
+The port honors the `PORT` environment variable Render assigns
+(`quarkus.http.port=${PORT:8080}`); locally it defaults to `8080`.
+
+**GitHub Pages** — the UI is *also* published as static files by the
+`deploy-ui` job in `.github/workflows/deploy.yml`
+(source: `src/main/resources/META-INF/resources`). That copy is the UI shell
+only: `app.js` calls the API with relative paths, so it needs the backend
+running to be functional.
+
 ## Layout
 
 - `src/main/java/com/robotech/academy/web` – JAX-RS resources and the
