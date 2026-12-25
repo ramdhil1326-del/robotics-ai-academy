@@ -1,0 +1,22 @@
+# Render Blueprint: one web service running the Quarkus app.
+# The app embeds the SPA (served at /) and the API (/api/**), so a
+# single service hosts the whole site.
+#
+# Create it in Render:
+#   1. Open your Render dashboard -> "New" -> "Blueprint"
+#   2. Connect this repository and select the robo-tech-academy service below
+#   3. Render provisions and deploys it
+services:
+  - type: web
+    name: robo-tech-academy
+    plan: free
+    region: oregon
+    repo: https://github.com/ramdhil1326-del/robotics-ai-academy.git
+    buildCommand: mvn -B -DskipTests package
+    startCommand: java -jar target/quarkus-app/quarkus-run.jar
+    healthCheckPath: /q/health
+    autoDeploy:
+      enabled: true
+    envVars:
+      - key: JAVA_VERSION
+        value: "17"

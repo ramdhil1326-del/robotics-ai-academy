@@ -1,0 +1,24 @@
+# Build output
+target/
+
+# Maven
+# Keep the wrapper jar so the bin-type wrapper runs without a download.
+# .mvn/wrapper/
+
+# Quarkus
+.quarkus/
+*.jar
+!**/lib/**/*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
