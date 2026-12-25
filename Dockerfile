@@ -9,9 +9,11 @@ RUN mvn -B -DskipTests package
 # Run stage
 FROM eclipse-temurin:17-jre
 WORKDIR /app
-COPY --from=build /app/target/quarkus-app/quarkus-run.jar app.jar
+# Quarkus' quarkus-run.jar is a thin launcher that needs the whole
+# quarkus-app/ directory (lib/, quarkus/, ...) beside it.
+COPY --from=build /app/target/quarkus-app /app/quarkus-app
 
 # Render assigns the listening port via the PORT env var; Quarkus reads
 # it from quarkus.http.port=${PORT:8080} in application.properties.
 EXPOSE 8080
-CMD ["java", "-jar", "app.jar"]
+CMD ["java", "-jar", "quarkus-app/quarkus-run.jar"]
