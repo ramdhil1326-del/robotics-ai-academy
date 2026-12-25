@@ -12,7 +12,7 @@ services:
     plan: free
     region: oregon
     repo: https://github.com/ramdhil1326-del/robotics-ai-academy.git
-    buildCommand: ./mvnw -B -DskipTests package
+    buildCommand: mvn -B -DskipTests package
     startCommand: java -jar target/quarkus-app/quarkus-run.jar
     healthCheckPath: /q/health
     autoDeploy:

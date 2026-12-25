@@ -23,9 +23,12 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      # Use the runner's preinstalled Maven: the bin-type wrapper would
+      # otherwise download the full Maven dist from repo.maven.apache.org
+      # on every run, and GitHub's shared runner IPs get rate-limited
+      # there (HTTP 429). The wrapper stays for local development.
       - name: Build and test
-        run: |
-          ./mvnw -B clean verify
+        run: mvn -B clean verify
 
   deploy-ui:
     name: Deploy UI to GitHub Pages
