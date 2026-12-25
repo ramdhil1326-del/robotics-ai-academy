@@ -106,11 +106,12 @@
         <label>Email</label><input id="lEmail" type="email" required>
         <label>Password</label><input id="lPass" type="password" required>
         <button class="btn" type="submit">Log in</button>
-        <button class="btn alt" type="button" style="color:var(--navy);border-color:var(--navy)" data-page="register">New student? Register</button>
+        <button class="btn alt line" type="button" data-page="register">New student? Register</button>
       </form>
     </div>
     <div id="studentBox" style="display:none">
       <h2 id="welcome"></h2>
+      <div class="msg" id="dashMsg"></div>
       <table>
         <tr><th>Course</th><th>Fee</th><th>Status</th><th>Action</th></tr>
         <tbody id="enrollRows"></tbody>
