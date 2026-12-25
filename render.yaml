@@ -4,11 +4,11 @@
 #
 # Create it in Render:
 #   1. Open your Render dashboard -> "New" -> "Blueprint"
-#   2. Connect this repository and select the robo-tech-academy service below
+#   2. Connect this repository and select the mn-robotics service below
 #   3. Render provisions and deploys it
 services:
   - type: web
-    name: robo-tech-academy
+    name: mn-robotics
     plan: free
     region: oregon
     repo: https://github.com/ramdhil1326-del/robotics-ai-academy.git

@@ -73,7 +73,7 @@ check, auto-deploy on push to `main`). To use it:
 
 1. Open [render.com](https://render.com) → dashboard → **New** → **Blueprint**.
 2. Connect the `robotics-ai-academy` repository.
-3. Select the `robo-tech-academy` service; Render provisions, builds and
+3. Select the `mn-robotics` service; Render provisions, builds and
    deploys it.
 
 The port honors the `PORT` environment variable Render assigns
