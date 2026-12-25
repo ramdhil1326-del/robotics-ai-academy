@@ -9,14 +9,12 @@
 services:
   - type: web
     name: mn-robotics
-    runtime: java
+    runtime: docker
     plan: free
     region: oregon
     repo: https://github.com/ramdhil1326-del/robotics-ai-academy.git
-    buildCommand: mvn -B -DskipTests package
-    startCommand: java -jar target/quarkus-app/quarkus-run.jar
-    healthCheckPath: /q/health
-    autoDeploy: true
     envVars:
       - key: JAVA_VERSION
         value: "17"
+    healthCheckPath: /q/health
+    autoDeploy: true
