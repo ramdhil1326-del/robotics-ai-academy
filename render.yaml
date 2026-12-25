@@ -9,6 +9,7 @@
 services:
   - type: web
     name: mn-robotics
+    runtime: java
     plan: free
     region: oregon
     repo: https://github.com/ramdhil1326-del/robotics-ai-academy.git
