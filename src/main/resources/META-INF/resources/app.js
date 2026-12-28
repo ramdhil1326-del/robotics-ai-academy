@@ -18,6 +18,14 @@ class ApiError extends Error {
 }
 
 async function api(method, path, body) {
+  return apiAttempt(method, path, body, true);
+}
+
+/* Stale-cookie self-heal: after a server restart (or session loss) the browser
+   still holds an XSRF-TOKEN that belongs to the old session. The filter now
+   re-issues the cookie on every API response, so one public GET refreshes it
+   and the mutating call can be retried exactly once. */
+async function apiAttempt(method, path, body, allowRetry) {
   const opts = { method, credentials: "same-origin", headers: {} };
   if (body !== undefined) opts.headers["Content-Type"] = "application/json";
   if (method !== "GET") {
@@ -31,6 +39,14 @@ async function api(method, path, body) {
   let data = null;
   if (text) { try { data = JSON.parse(text); } catch (_) { data = null; } }
   if (!res.ok) {
+    if (allowRetry && res.status === 403 &&
+        data && /csrf token/i.test(String(data.message))) {
+      const primed = await fetch("/api/health", { credentials: "same-origin" });
+      if (primed.ok) {
+        await new Promise((r) => setTimeout(r, 150)); // let the cookie settle
+        return apiAttempt(method, path, body, false);
+      }
+    }
     const message = (data && data.message) ? data.message : ("Request failed (HTTP " + res.status + ")");
     throw new ApiError(res.status, message, data);
   }

@@ -33,7 +33,11 @@ import java.util.UUID;
  *   {@code X-XSRF-TOKEN} header on state-changing calls. Only
  *   {@code POST /api/auth/login} is exempt, matching the former config.
  *   The check runs <em>before</em> authentication so a mutating call
- *   without a valid cookie is rejected with 403 even when logged out.</li>
+ *   without a valid cookie is rejected with 403 even when logged out.
+ *   The cookie always mirrors the token of the current session: when the
+ *   browser presents a cookie that belongs to a different (lost, expired
+ *   or restarted) session, the filter refreshes it instead of letting the
+ *   client carry a permanently stale token.</li>
  *   <li>Authentication: any {@code /api/**} call other than
  *   {@code GET /api/courses/**}, {@code GET /api/content},
  *   {@code POST /api/auth/register} and {@code POST /api/auth/login}
@@ -70,15 +74,21 @@ public class SecurityFilter implements ContainerRequestFilter {
             return;
         }
 
-        // Prime the XSRF-TOKEN cookie on every API response so the SPA's
-        // cookie jar always has a token it can echo back.
+        // Keep the XSRF-TOKEN cookie mirroring this session's token. The SPA
+        // always echoes it back, so a cookie that belongs to a *different*
+        // session (lost, expired, or from a restarted server) must be
+        // refreshed here — otherwise every mutating call 403s until the user
+        // clears cookies. Only the browser learns the fresh value, which a
+        // cross-origin attacker cannot read (SameSite + non-HttpOnly), so
+        // this is safe and self-heals stale jars.
         HttpSession session = http.getSession(true);
         String token = (String) session.getAttribute(XSRF_SESSION_KEY);
         if (token == null) {
             token = UUID.randomUUID().toString().replace("-", "");
             session.setAttribute(XSRF_SESSION_KEY, token);
         }
-        if (!cookiePresent(http, XSRF_COOKIE)) {
+        String staleCookie = cookieValue(http, XSRF_COOKIE);
+        if (staleCookie == null || !staleCookie.equals(token)) {
             httpResponse.addCookie(newCookie(token));
         }
 
@@ -129,17 +139,18 @@ public class SecurityFilter implements ContainerRequestFilter {
         return "/api/auth/login".equals(path) && "POST".equalsIgnoreCase(req.getMethod());
     }
 
-    private static boolean cookiePresent(HttpServletRequest req, String name) {
+    /** Value of the first cookie with the given name, or null when absent. */
+    private static String cookieValue(HttpServletRequest req, String name) {
         Cookie[] cookies = req.getCookies();
         if (cookies == null) {
-            return false;
+            return null;
         }
         for (Cookie c : cookies) {
             if (name.equals(c.getName())) {
-                return true;
+                return c.getValue();
             }
         }
-        return false;
+        return null;
     }
 
     private static boolean constantTimeEquals(String a, String b) {
