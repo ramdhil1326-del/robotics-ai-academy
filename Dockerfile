@@ -12,8 +12,11 @@ WORKDIR /app
 # Quarkus' quarkus-run.jar is a thin launcher that needs the whole
 # quarkus-app/ directory (lib/, quarkus/, ...) beside it.
 COPY --from=build /app/target/quarkus-app /app/quarkus-app
+COPY entrypoint.sh /entrypoint.sh
 
 # Render assigns the listening port via the PORT env var; Quarkus reads
 # it from quarkus.http.port=${PORT:8080} in application.properties.
 EXPOSE 8080
-CMD ["java", "-jar", "quarkus-app/quarkus-run.jar"]
+# entrypoint.sh switches the datasource from in-memory H2 to the
+# persistent Postgres when Render injects POSTGRES_URL.
+CMD ["sh", "/entrypoint.sh"]
