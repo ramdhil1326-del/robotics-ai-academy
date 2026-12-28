@@ -1,6 +1,11 @@
-# Render Blueprint: one web service running the Quarkus app.
-# The app embeds the SPA (served at /) and the API (/api/**), so a
-# single service hosts the whole site.
+# Render Blueprint: one web service running the Quarkus app, backed by a
+# persistent Postgres database. The app embeds the SPA (served at /) and
+# the API (/api/**), so a single service hosts the whole site.
+#
+# The Postgres database is what keeps user data across deploys: Flyway
+# runs the schema migration only once (it records applied migrations in
+# flyway_schema_history); every later boot — including UI-only redeploys
+# that rebuild the image — skips it.
 #
 # Create it in Render:
 #   1. Open your Render dashboard -> "New" -> "Blueprint"
@@ -13,8 +18,30 @@ services:
     plan: free
     region: oregon
     repo: https://github.com/ramdhil1326-del/robotics-ai-academy.git
+    healthCheckPath: /q/health
+    autoDeploy: true
     envVars:
       - key: JAVA_VERSION
         value: "17"
-    healthCheckPath: /q/health
-    autoDeploy: true
+      # Full Postgres connection string (postgres://user:pass@host:port/db),
+      # translated to a JDBC URL by the Docker entrypoint.
+      - key: POSTGRES_URL
+        fromDatabase:
+          name: mn-robotics-db
+          property: connectionString
+      # Credentials for the JDBC URL (application.properties reads these).
+      - key: QUARKUS_DATASOURCE_USERNAME
+        fromDatabase:
+          name: mn-robotics-db
+          property: user
+      - key: QUARKUS_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: mn-robotics-db
+          property: password
+
+# Persistent Postgres; Flyway creates the schema exactly once, on first boot.
+databases:
+  - type: postgres
+    name: mn-robotics-db
+    plan: free
+    region: oregon

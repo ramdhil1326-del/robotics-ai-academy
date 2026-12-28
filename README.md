@@ -32,8 +32,12 @@ the same JVM process.
 - **Maven 3.9+** (a Maven wrapper is checked in, see below)
 
 The database is **H2 in-memory** by default, so no external database is needed to
-run locally. PostgreSQL support is included; configure it via the
-`quarkus.datasource.*` properties in `src/main/resources/application.properties`.
+run locally. PostgreSQL support is included; in production the Render
+blueprint (`render.yaml`) provisions a persistent Postgres and the Docker
+entrypoint (`entrypoint.sh`) switches the app to it via the `POSTGRES_URL`,
+`QUARKUS_DATASOURCE_USERNAME` and `QUARKUS_DATASOURCE_PASSWORD` environment
+variables. Locally, set the same variables (or `QUARKUS_DATASOURCE_JDBC_URL`
+directly) to run against a real Postgres instead of H2.
 
 ## Running
 
@@ -104,8 +108,11 @@ running to be functional.
 
 ## Notes
 
-- Accounts and enrollments live in the (in-memory) database. Use a persistent
-  datasource (e.g. PostgreSQL) for deployments.
+- Locally, accounts and enrollments live in the in-memory H2 database and are
+  lost on restart. In production the Render blueprint uses a persistent
+  Postgres, so data survives redeploys: Flyway creates the schema once (it
+  records applied migrations in `flyway_schema_history`) and skips it on
+  every subsequent boot.
 - Payment is demo mode only (no real payment integration).
 - Passwords are stored as BCrypt hashes – never in plain text.
 
