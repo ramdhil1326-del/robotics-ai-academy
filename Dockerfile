@@ -4,7 +4,11 @@ FROM maven:3.9.11-eclipse-temurin-17 AS build
 WORKDIR /app
 COPY pom.xml .
 COPY src ./src
-RUN mvn -B -DskipTests package
+# db-kind is a BUILD-time property in Quarkus: it selects the JDBC driver
+# that gets baked into the app. This image targets production Postgres
+# (see entrypoint.sh), so build with the Postgres driver. Local dev and
+# tests still build without the env var and keep the H2 default.
+RUN QUARKUS_DATASOURCE_DB_KIND=postgresql mvn -B -DskipTests package
 
 # Run stage
 FROM eclipse-temurin:17-jre
