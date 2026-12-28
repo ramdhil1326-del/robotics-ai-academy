@@ -40,8 +40,8 @@ services:
           property: password
 
 # Persistent Postgres; Flyway creates the schema exactly once, on first boot.
+# (databases entries are always Postgres; there is no `type` field.)
 databases:
-  - type: postgres
-    name: mn-robotics-db
+  - name: mn-robotics-db
     plan: free
     region: oregon
