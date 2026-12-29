@@ -35,9 +35,13 @@ jobs:
   deploy-ui:
     name: Deploy UI to GitHub Pages
     runs-on: ubuntu-latest
-    # Deploy only from the default branches; feature branches (e.g.
-    # eco-sdg12-modules) run the build/test job but not the Pages deploy.
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    # Publish the branch's UI to GitHub Pages: default branches plus the
+    # feature branch in flight. A feature-branch push publishes that branch's
+    # UI until the next push to a default branch.
+    if: github.event_name != 'pull_request' && (
+          github.ref == 'refs/heads/main' ||
+          github.ref == 'refs/heads/master' ||
+          github.ref == 'refs/heads/eco-sdg12-modules' )
     permissions:
       contents: read
       pages: write
