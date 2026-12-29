@@ -17,6 +17,10 @@ the same JVM process.
 - **AI-agent friendly** – machine-readable API manifest (`GET /api/agent`,
   `GET /llms.txt`) plus OpenAPI/Swagger UI, so LLMs and automation agents
   can discover the API without reading the docs
+- **Live AI assistant** – an on-page chat widget (`POST /api/assistant`) that
+  answers client questions about fees, levels, exams, the R&D lab, the
+  internship, eco modules and contact; it is grounded on the same catalog
+  data the rest of the site serves, so its answers can't drift
 
 ## AI agents & automation
 
@@ -28,6 +32,12 @@ The site is designed to be usable by AI agents:
 - **`GET /llms.txt`** – a plain-text index of the API in [llms.txt] style,
   including the CSRF/session flow, so an LLM can be handed one URL to learn
   how to call the API.
+- **`POST /api/assistant`** – the Live AI Agent. A stateless, public
+  rule-based assistant that a client can call directly (body:
+  `{"message": "..."}`, response: `{"answer": "...", "followUps": [...]}`),
+  or use from the floating chat widget built into the site. It answers from
+  the same catalog + config the site serves, so its answers always match the
+  website. No external LLM key is required — it deploys with the site.
 - **OpenAPI** – the full machine-readable spec is served at `/q/openapi`
   (Swagger UI at `/q/openapi` via the browser); health at `/q/health`.
 - All catalogue data (courses, fees, exam question counts, internship
@@ -127,7 +137,8 @@ running to be functional.
   `academy.pass-mark`, `academy.contact`, and the internship policy keys
   (`academy.internship.min-score`, `duration-weeks`, `stipend-note`).
   These flow through `config/AcademyProperties.java` into the content,
-  course and internship services and the `/api/agent` manifest.
+  course and internship services, the `/api/agent` manifest and the
+  `/api/assistant` Live AI Agent.
 - `src/main/java/com/robotech/academy/config/ContentConfig.java` – course
   catalogue, fees, modules, exam questions, demo videos, R&D projects
 

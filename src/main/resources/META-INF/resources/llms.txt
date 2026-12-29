@@ -11,6 +11,8 @@ GET  /api/courses/{id}      – single course
 GET  /api/content           – full catalogue (courses, videos, R&D projects, internship policy)
 GET  /api/health            – liveness probe (status: UP)
 GET  /api/agent             – machine-readable manifest (JSON)
+POST /api/assistant         – live AI assistant (public, stateless Q&A:
+                               {"message": "..."} → {"answer", "followUps"})
 
 ## Authenticated API (session + CSRF)
 POST /api/auth/register     – register student

@@ -170,6 +170,23 @@
   <div class="wrap">© <span id="yr"></span> <span id="footName">RoboTech Academy</span> · Robotics Classes · Contact: <span id="contact">info@yourdomain.com</span></div>
 </footer>
 
+<!-- Live AI assistant -->
+<div id="chatWidget">
+  <div id="chatPanel">
+    <div class="chat-head">
+      <strong><span id="chatName">RoboTech Assistant</span> · Live AI Agent</strong>
+      <button id="chatClose" type="button" aria-label="Close assistant">✕</button>
+    </div>
+    <div id="chatMsgs"></div>
+    <div id="chatChips"></div>
+    <form id="chatForm">
+      <input id="chatInput" type="text" placeholder="Ask about fees, exams, internship…" autocomplete="off" required>
+      <button class="btn small blue" type="submit">Send</button>
+    </form>
+  </div>
+  <button id="chatBtn" type="button" aria-label="Ask our AI assistant">💬</button>
+</div>
+
 <script src="app.js"></script>
 </body>
 </html>

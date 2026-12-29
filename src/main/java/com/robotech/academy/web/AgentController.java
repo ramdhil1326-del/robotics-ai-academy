@@ -64,6 +64,7 @@ public class AgentController {
 
         // POST endpoints
         Map<String, String> postEndpoints = new LinkedHashMap<>();
+        postEndpoints.put("/api/assistant", "Live AI assistant Q&A (public, stateless): {\"message\": \"...\"} -> {\"answer\": \"...\", \"followUps\": [...] }");
         postEndpoints.put("/api/auth/register", "Register a new student account");
         postEndpoints.put("/api/auth/login", "Login; creates session + CSRF cookie");
         postEndpoints.put("/api/auth/logout", "Logout; invalidates session + CSRF cookie");

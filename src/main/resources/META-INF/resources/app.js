@@ -415,6 +415,78 @@ async function claimInternship() {
   }
 }
 
+/* ---------- live AI assistant ---------- */
+const chat = { open: false, busy: false };
+
+function chatBubble(role, text) {
+  const safe = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return `<div class="chat-msg ${role}"><span>${safe(text)}</span></div>`;
+}
+
+function renderChips(items) {
+  const box = $("chatChips");
+  if (!box || !items || items.length === 0) { box.style.display = "none"; return; }
+  box.style.display = "flex";
+  box.innerHTML = items.map((t) => `<button type="button" data-q="${String(t).replace(/"/g, "&quot;")}">${t}</button>`).join("");
+  box.querySelectorAll("button").forEach((b) => b.addEventListener("click", () =>
+    askAssistant(b.dataset.q)));
+}
+
+async function askAssistant(text) {
+  text = (text || "").trim();
+  if (!text || chat.busy) return;
+  chat.busy = true;
+  $("chatMsgs").insertAdjacentHTML("beforeend", chatBubble("user", text));
+  $("chatMsgs").insertAdjacentHTML("beforeend",
+    `<div class="chat-msg bot typing" id="chatTyping"><span>…</span></div>`);
+  scrollChat();
+  let data = null;
+  try {
+    data = await api("POST", "/api/assistant", { message: text });
+  } catch (err) {
+    data = { answer: "Sorry, I could not reach the assistant. Please try again, or email us instead.", followUps: [] };
+  }
+  const typing = $("chatTyping");
+  if (typing) typing.remove();
+  $("chatMsgs").insertAdjacentHTML("beforeend", chatBubble("bot", data.answer));
+  renderChips(data.followUps);
+  scrollChat();
+  chat.busy = false;
+}
+
+function scrollChat() {
+  const el = $("chatMsgs");
+  el.scrollTop = el.scrollHeight;
+}
+
+function openChat() {
+  chat.open = true;
+  $("chatPanel").classList.add("open");
+  if ($("chatMsgs").children.length === 0) {
+    const starter = CONTENT
+      ? "Hi! I'm the " + CONTENT.academyName + " assistant. Ask me about courses, fees, exams, the R&D lab, or the internship."
+      : "Hi! I'm the RoboTech Academy assistant. Ask me about courses, fees, exams, or the internship.";
+    $("chatMsgs").innerHTML = chatBubble("bot", starter);
+    renderChips(["What are the course fees?", "How do I pass the exam?", "Tell me about the internship"]);
+  }
+}
+
+function closeChat() {
+  chat.open = false;
+  $("chatPanel").classList.remove("open");
+}
+
+function initChatWidget() {
+  $("chatBtn").addEventListener("click", () => (chat.open ? closeChat() : openChat()));
+  $("chatClose").addEventListener("click", closeChat);
+  $("chatForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    askAssistant($("chatInput").value);
+    $("chatInput").value = "";
+  });
+  if (CONTENT) $("chatName").textContent = CONTENT.academyName + " Assistant";
+}
+
 /* ---------- boot ---------- */
 window.addEventListener("DOMContentLoaded", async () => {
   // Printing: the stylesheet only paints section.page.print, so scope the
@@ -441,4 +513,5 @@ window.addEventListener("DOMContentLoaded", async () => {
   }
   try { ME = await api("GET", "/api/me"); } catch (_) { ME = null; }
   show("home");
+  initChatWidget();
 });

@@ -182,4 +182,29 @@ class AcademyFlowIT {
         // llms.txt is served as a static file
         assertEquals(200, get("/llms.txt").getStatusCode());
     }
+
+    @Test
+    void assistantAnswersAreGroundedOnCatalog() {
+        // Prime the CSRF cookie, then ask as an anonymous visitor.
+        assertEquals(200, get("/api/health").getStatusCode());
+        assertTrue(cookies.containsKey("XSRF-TOKEN"));
+
+        Response fees = post("/api/assistant", Map.of("message", "how much are the courses?"));
+        assertEquals(200, fees.getStatusCode());
+        String feeAnswer = fees.jsonPath().getString("answer");
+        assertTrue(feeAnswer.contains("149"), "fee answer must quote the Basic fee");
+        assertTrue(feeAnswer.contains("USD"), "fee answer must quote the configured currency");
+        assertTrue(fees.jsonPath().getList("followUps").size() > 0, "follow-up chips are returned");
+
+        Response intern = post("/api/assistant", Map.of("message", "tell me about the internship"));
+        assertEquals(200, intern.getStatusCode());
+        String internAnswer = intern.jsonPath().getString("answer");
+        assertTrue(internAnswer.contains("80"), "internship answer must quote the min score");
+        assertTrue(internAnswer.contains("12"), "internship answer must quote the duration");
+
+        // A blank message still returns the greeting, not an error.
+        Response hi = post("/api/assistant", Map.of("message", "hi"));
+        assertEquals(200, hi.getStatusCode());
+        assertTrue(hi.jsonPath().getString("answer").toLowerCase().contains("hi"));
+    }
 }

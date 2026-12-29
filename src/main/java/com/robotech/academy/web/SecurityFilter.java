@@ -41,9 +41,13 @@ import java.util.UUID;
  *   <li>Authentication: any {@code /api/**} call other than
  *   {@code GET /api/courses/**}, {@code GET /api/content},
  *   {@code GET /api/health}, {@code GET /api/agent},
+ *   {@code POST /api/assistant},
  *   {@code POST /api/auth/register} and {@code POST /api/auth/login}
  *   must carry a session that contains the student email
  *   ({@link #STUDENT_EMAIL_SESSION_KEY}), otherwise 401.</li>
+ *   <li>{@code POST /api/assistant} is a stateless, read-only Q&amp;A helper
+ *   offered to anonymous visitors; it still requires the CSRF cookie, which
+ *   any public GET the SPA performs first sets.</li>
  *   <li>{@code POST /api/auth/logout} needs the CSRF cookie but not a
  *   session, so anonymous logouts simply return 204.</li>
  * </ul>
@@ -110,7 +114,7 @@ public class SecurityFilter implements ContainerRequestFilter {
                         || "/api/health".equals(path) || "/api/agent".equals(path));
         boolean publicPost = "POST".equalsIgnoreCase(method)
                 && ("/api/auth/register".equals(path) || loginPath(http, path)
-                        || "/api/auth/logout".equals(path));
+                        || "/api/auth/logout".equals(path) || "/api/assistant".equals(path));
         if (!publicGet && !publicPost) {
             String email = (String) session.getAttribute(STUDENT_EMAIL_SESSION_KEY);
             if (email == null) {
