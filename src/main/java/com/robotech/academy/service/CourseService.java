@@ -1,5 +1,6 @@
 package com.robotech.academy.service;
 
+import com.robotech.academy.config.AcademyProperties;
 import com.robotech.academy.config.ContentConfig;
 import com.robotech.academy.domain.Course;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -8,18 +9,20 @@ import jakarta.inject.Inject;
 import java.util.List;
 
 /**
- * Read-only access to the course catalogue. The pass mark lives in
- * {@code ContentConfig.PASS_MARK} and is used by {@link ExamService} via
- * {@code AcademyProperties.passMark} for grading.
+ * Read-only access to the course catalogue. The pass mark is configured in
+ * {@code application.properties} ({@code academy.pass-mark}) and read through
+ * {@link AcademyProperties}; {@link ExamService} grades against it.
  */
 @ApplicationScoped
 public class CourseService {
 
     private final ContentConfig.Catalog catalog;
+    private final AcademyProperties academy;
 
     @Inject
-    public CourseService(ContentConfig catalog) {
+    public CourseService(ContentConfig catalog, AcademyProperties academy) {
         this.catalog = catalog.catalog();
+        this.academy = academy;
     }
 
     public List<Course> all() {
@@ -41,6 +44,6 @@ public class CourseService {
     }
 
     public int passMark() {
-        return ContentConfig.PASS_MARK;
+        return academy.passMark();
     }
 }

@@ -7,6 +7,7 @@ import com.robotech.academy.domain.InternshipPolicy;
 import com.robotech.academy.domain.RndProject;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
+import jakarta.inject.Inject;
 
 import java.util.List;
 
@@ -14,14 +15,17 @@ import java.util.List;
  * Course catalogue and page content. This is read-only reference data, kept apart
  * from business logic. In a multi-tenant deployment this could be loaded from a
  * {@code content_version} table instead of code.
+ *
+ * <p>Academy-wide settings (name, currency, pass mark, contact, internship
+ * policy) come from {@code application.properties} via
+ * {@link AcademyProperties} — that file is the single source of truth, so the
+ * RAG corpus and the web UI can never drift from the configured values.
  */
 @ApplicationScoped
 public class ContentConfig {
 
-    public static final String ACADEMY_NAME = "RoboTech Academy";
-    public static final String CURRENCY = "USD";
-    public static final int PASS_MARK = 70;
-    public static final String CONTACT_EMAIL = "info@yourdomain.com";
+    @Inject
+    AcademyProperties academy;
 
     @Produces
     @ApplicationScoped
@@ -142,7 +146,10 @@ public class ContentConfig {
                         new RndProject("Solar-charged rover",
                                 "Lightweight robot with solar charging for extended field deployment.", "Lab mentor")
                 ),
-                new InternshipPolicy(80, 12, "Stipend details to be confirmed; sustainability-track projects encouraged")
+                new InternshipPolicy(
+                        academy.internshipMinScore(),
+                        academy.internshipDurationWeeks(),
+                        academy.internshipStipendNote())
         );
     }
 

@@ -1,5 +1,6 @@
 package com.robotech.academy.web;
 
+import com.robotech.academy.config.AcademyProperties;
 import com.robotech.academy.config.ContentConfig;
 import com.robotech.academy.dto.CourseDto;
 import com.robotech.academy.service.CourseService;
@@ -30,11 +31,13 @@ public class ContentController {
 
     private final CourseService courses;
     private final ContentConfig.Catalog catalog;
+    private final AcademyProperties academy;
 
     @Inject
-    public ContentController(CourseService courses, ContentConfig contentConfig) {
+    public ContentController(CourseService courses, ContentConfig contentConfig, AcademyProperties academy) {
         this.courses = courses;
         this.catalog = contentConfig.catalog();
+        this.academy = academy;
     }
 
     @GET
@@ -54,10 +57,10 @@ public class ContentController {
     public ContentDto content() {
         var content = catalog;
         return new ContentDto(
-                ContentConfig.ACADEMY_NAME,
-                ContentConfig.CURRENCY,
-                ContentConfig.PASS_MARK,
-                ContentConfig.CONTACT_EMAIL,
+                academy.name(),
+                academy.currency(),
+                academy.passMark(),
+                academy.contact(),
                 content.courses().stream().map(this::toCourseDto).toList(),
                 content.videos().stream()
                         .map(v -> new VideoDto(v.title(), v.description(), v.youtubeId()))

@@ -1,5 +1,6 @@
 package com.robotech.academy.service;
 
+import com.robotech.academy.config.AcademyProperties;
 import com.robotech.academy.config.ContentConfig;
 import com.robotech.academy.domain.Enrollment;
 import com.robotech.academy.domain.Internship;
@@ -28,18 +29,21 @@ public class InternshipService {
     private final StudentRepository students;
     private final CourseService courses;
     private final ContentConfig.Catalog catalog;
+    private final AcademyProperties academy;
 
     @Inject
     public InternshipService(InternshipRepository internships,
                             EnrollmentRepository enrollments,
                             StudentRepository students,
                             CourseService courses,
-                            ContentConfig catalog) {
+                            ContentConfig catalog,
+                            AcademyProperties academy) {
         this.internships = internships;
         this.enrollments = enrollments;
         this.students = students;
         this.courses = courses;
         this.catalog = catalog.catalog();
+        this.academy = academy;
     }
 
     public record Eligibility(boolean eligible, String basisCourseId, Integer basisScore, String message) {
@@ -95,13 +99,13 @@ public class InternshipService {
         var course = courses.require(internship.getCourseId());
         return new CertificateDto(
                 "Internship",
-                ContentConfig.ACADEMY_NAME,
+                academy.name(),
                 student.getName(),
                 course.title(),
                 internship.getScore(),
                 internship.getCertId(),
                 internship.getStartedOn().toString(),
-                "Head of R&D, " + ContentConfig.ACADEMY_NAME
+                "Head of R&D, " + academy.name()
         );
     }
 }

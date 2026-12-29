@@ -40,6 +40,7 @@ import java.util.UUID;
  *   client carry a permanently stale token.</li>
  *   <li>Authentication: any {@code /api/**} call other than
  *   {@code GET /api/courses/**}, {@code GET /api/content},
+ *   {@code GET /api/health}, {@code GET /api/agent},
  *   {@code POST /api/auth/register} and {@code POST /api/auth/login}
  *   must carry a session that contains the student email
  *   ({@link #STUDENT_EMAIL_SESSION_KEY}), otherwise 401.</li>
@@ -106,7 +107,7 @@ public class SecurityFilter implements ContainerRequestFilter {
 
         boolean publicGet = "GET".equalsIgnoreCase(method)
                 && (path.startsWith("/api/courses") || "/api/content".equals(path)
-                        || "/api/health".equals(path));
+                        || "/api/health".equals(path) || "/api/agent".equals(path));
         boolean publicPost = "POST".equalsIgnoreCase(method)
                 && ("/api/auth/register".equals(path) || loginPath(http, path)
                         || "/api/auth/logout".equals(path));

@@ -14,6 +14,26 @@ the same JVM process.
 - **Exams** – per-course final exam, instant pass/fail result
 - **Internships** – eligibility check (score + experience) and certificate
 - **Audit log** – enrollment and payment events
+- **AI-agent friendly** – machine-readable API manifest (`GET /api/agent`,
+  `GET /llms.txt`) plus OpenAPI/Swagger UI, so LLMs and automation agents
+  can discover the API without reading the docs
+
+## AI agents & automation
+
+The site is designed to be usable by AI agents:
+
+- **`GET /api/agent`** – JSON manifest of the public API surface (methods,
+  paths, one-line descriptions) plus the academy's key facts (fees, pass
+  mark, internship policy), generated at runtime from the live config.
+- **`GET /llms.txt`** – a plain-text index of the API in [llms.txt] style,
+  including the CSRF/session flow, so an LLM can be handed one URL to learn
+  how to call the API.
+- **OpenAPI** – the full machine-readable spec is served at `/q/openapi`
+  (Swagger UI at `/q/openapi` via the browser); health at `/q/health`.
+- All catalogue data (courses, fees, exam question counts, internship
+  policy) is also exposed as JSON at the public `GET /api/content` endpoint.
+
+[llms.txt]: https://llmstxt.org/
 
 ## Pages
 
@@ -102,9 +122,14 @@ running to be functional.
 
 ## Customization
 
+- `src/main/resources/application.properties` – the single source of truth
+  for academy-wide facts: `academy.name`, `academy.currency`,
+  `academy.pass-mark`, `academy.contact`, and the internship policy keys
+  (`academy.internship.min-score`, `duration-weeks`, `stipend-note`).
+  These flow through `config/AcademyProperties.java` into the content,
+  course and internship services and the `/api/agent` manifest.
 - `src/main/java/com/robotech/academy/config/ContentConfig.java` – course
-  catalogue, fees, modules, exam questions, demo videos
-- `src/main/resources/application.properties` – pass mark, datasource, ports
+  catalogue, fees, modules, exam questions, demo videos, R&D projects
 
 ## Notes
 

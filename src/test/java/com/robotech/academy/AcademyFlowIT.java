@@ -125,7 +125,7 @@ class AcademyFlowIT {
         assertFalse(paper.asString().contains("answerIndex"));
 
         // 6. Submit a failing exam (all wrong answers)
-        Response result = post("/api/me/exam/basic-robotics", Map.of("answers", List.of(0, 0, 0, 0, 0)));
+        Response result = post("/api/me/exam/basic-robotics", Map.of("answers", List.of(0, 0, 0, 1, 1, 0, 2)));
         assertEquals(200, result.getStatusCode());
         assertFalse(result.jsonPath().getBoolean("passed"));
 
@@ -137,7 +137,7 @@ class AcademyFlowIT {
         // 8. Mark paid, then submit a passing exam (correct indices)
         Response paid = post("/api/me/enrollments/basic-robotics/mark-paid", Map.of());
         assertEquals(200, paid.getStatusCode());
-        Response pass = post("/api/me/exam/basic-robotics", Map.of("answers", List.of(1, 1, 1, 0, 0)));
+        Response pass = post("/api/me/exam/basic-robotics", Map.of("answers", List.of(1, 1, 1, 0, 0, 1, 0)));
         assertEquals(200, pass.getStatusCode());
         assertTrue(pass.jsonPath().getBoolean("passed"));
 
@@ -166,5 +166,20 @@ class AcademyFlowIT {
     @Test
     void unauthenticatedEndpointIs401() {
         assertEquals(401, get("/api/me").getStatusCode());
+    }
+
+    @Test
+    void agentManifestIsPublicAndGrounded() {
+        // No auth required, and the manifest reflects the live academy config
+        Response agent = get("/api/agent");
+        assertEquals(200, agent.getStatusCode());
+        assertEquals(70, agent.jsonPath().getInt("academy.passMark"));
+        assertEquals("USD", agent.jsonPath().getString("academy.currency"));
+        assertEquals(80, agent.jsonPath().getInt("academy.internshipMinScore"));
+        assertEquals(12, agent.jsonPath().getInt("academy.internshipDurationWeeks"));
+        assertTrue(agent.jsonPath().getList("api.get.endpoints").size() >= 5);
+
+        // llms.txt is served as a static file
+        assertEquals(200, get("/llms.txt").getStatusCode());
     }
 }
