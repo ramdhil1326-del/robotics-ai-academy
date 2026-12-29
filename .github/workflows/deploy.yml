@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    # eco-sdg12-modules builds (and runs tests) on push; the Pages deploy
+    # below is still gated to the default branches.
+    branches: [main, master, eco-sdg12-modules]
   pull_request:
   workflow_dispatch:
 
@@ -33,7 +35,9 @@ jobs:
   deploy-ui:
     name: Deploy UI to GitHub Pages
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request'
+    # Deploy only from the default branches; feature branches (e.g.
+    # eco-sdg12-modules) run the build/test job but not the Pages deploy.
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
       contents: read
       pages: write
