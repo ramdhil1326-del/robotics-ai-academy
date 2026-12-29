@@ -41,7 +41,9 @@ public class ContentConfig {
                                         "Microcontrollers and programming with Arduino",
                                         "Sensors: ultrasonic, infrared, and light sensors",
                                         "Motors and motor drivers: DC motors and servos",
-                                        "Build project: line-following robot"
+                                        "Build project: line-following robot",
+                                        "Sustainable design: SDG-12 checklist (eco principles)",
+                                        "Capstone: choose one — (a) Sustainability Robot (smart irrigation/lighting from reclaimed materials), (b) Waste-sorter (camera sorts demo bin), (c) Upcycled line-follower"
                                 ),
                                 List.of(
                                         new Course.ExamQuestion("Which unit measures electrical current?",
@@ -53,7 +55,11 @@ public class ContentConfig {
                                         new Course.ExamQuestion("What is a microcontroller?",
                                                 List.of("A small computer that runs a program to control hardware", "A type of battery", "A motor", "A camera lens"), 0),
                                         new Course.ExamQuestion("A servo motor is useful for:",
-                                                List.of("Precise angle control", "Storing data", "Amplifying audio", "Charging batteries"), 0)
+                                                List.of("Precise angle control", "Storing data", "Amplifying audio", "Charging batteries"), 0),
+                                        new Course.ExamQuestion("Which of these chassis materials is most sustainable for a student robot?",
+                                                List.of("New plastic", "Recycled cardboard", "Virgin aluminum", "3D-printed virgin PLA"), 1),
+                                        new Course.ExamQuestion("In a robot that measures soil moisture, why avoid a battery with low energy density?",
+                                                List.of("It needs more frequent replacement", "It costs less", "It charges faster", "It's easier to source"), 0)
                                 )
                         ),
                         new Course(
@@ -69,7 +75,9 @@ public class ContentConfig {
                                         "Kinematics: forward and inverse kinematics of robot arms",
                                         "Computer vision with OpenCV: color and object tracking",
                                         "ROS 2 basics: nodes, topics, and services",
-                                        "Capstone: robot arm pick-and-place project"
+                                        "ROS 2 in Gazebo / Isaac Sim simulation labs",
+                                        "Capstone: autonomous robot that maps and navigates a real room, avoiding humans, with a vision task",
+                                        "Sustainable design: SDG-12 checklist (eco principles)"
                                 ),
                                 List.of(
                                         new Course.ExamQuestion("In a PID controller, what does the 'P' term respond to?",
@@ -81,7 +89,9 @@ public class ContentConfig {
                                         new Course.ExamQuestion("Which OpenCV task finds objects of one color in an image?",
                                                 List.of("Color thresholding", "Compression", "Printing", "Encryption"), 0),
                                         new Course.ExamQuestion("A robot arm with 3 rotating joints in a plane has how many degrees of freedom?",
-                                                List.of("1", "2", "3", "6"), 2)
+                                                List.of("1", "2", "3", "6"), 2),
+                                        new Course.ExamQuestion("In a ROS 2 mobile robot with a LiDAR sensor, why might you prefer a low-duty-cycle scan strategy?",
+                                                List.of("Energy efficiency for battery operation", "Better angular resolution", "Easier implementation", "Higher update rate"), 0)
                                 )
                         ),
                         new Course(
@@ -97,7 +107,8 @@ public class ContentConfig {
                                         "Path planning: A*, RRT, and obstacle avoidance",
                                         "Deep learning for perception with PyTorch",
                                         "Reinforcement learning for robot control",
-                                        "Capstone: autonomous mobile robot in simulation and on hardware"
+                                        "Capstone: autonomous mobile robot in simulation and on hardware",
+                                        "Sustainable design: SDG-12 checklist (eco principles)"
                                 ),
                                 List.of(
                                         new Course.ExamQuestion("What does SLAM stand for?",
@@ -109,7 +120,9 @@ public class ContentConfig {
                                         new Course.ExamQuestion("In reinforcement learning, the agent learns by:",
                                                 List.of("Maximizing reward through trial and error", "Memorizing a fixed map", "Ignoring feedback", "Copying a human exactly"), 0),
                                         new Course.ExamQuestion("Overfitting in a neural network means:",
-                                                List.of("It performs well only on training data", "It runs too fast", "It has no parameters", "It uses GPS"), 0)
+                                                List.of("It performs well only on training data", "It runs too fast", "It has no parameters", "It uses GPS"), 0),
+                                        new Course.ExamQuestion("In a research project training a robot to sort recyclable waste, why prioritize energy-efficient perception pipelines?",
+                                                List.of("Longer field deployment time", "Cheaper compute hardware", "Easier model training", "Higher accuracy"), 0)
                                 )
                         )
                 ),
@@ -123,13 +136,13 @@ public class ContentConfig {
                 ),
                 List.of(
                         new RndProject("Swarm coordination",
-                                "Multiple small robots sharing position data to complete a task together.", "Lab mentor TBD"),
-                        new RndProject("Soft gripper design",
-                                "3D-printed compliant grippers for handling fragile objects.", "Lab mentor TBD"),
-                        new RndProject("Vision-based warehouse robot",
-                                "A mobile robot that finds and sorts items using a camera and a trained model.", "Lab mentor TBD")
+                                "Multiple small robots sharing position data to complete a task together.", "Lab mentor"),
+                        new RndProject("Eco waste-sorter",
+                                "Mobile robot with camera sorts recyclable vs non-recyclable items.", "Lab mentor"),
+                        new RndProject("Solar-charged rover",
+                                "Lightweight robot with solar charging for extended field deployment.", "Lab mentor")
                 ),
-                new InternshipPolicy(80, 12, "Stipend details to be confirmed")
+                new InternshipPolicy(80, 12, "Stipend details to be confirmed; sustainability-track projects encouraged")
         );
     }
 

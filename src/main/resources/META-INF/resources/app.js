@@ -103,8 +103,11 @@ function courseCard(c) {
   const tagClass = c.level.startsWith("Advanced") ? "tag l3"
     : c.level.startsWith("Intermediate") ? "tag l2" : "tag";
   const cur = CONTENT.currency;
+  const hasSustainability = c.modules && c.modules.some(m => m.toLowerCase().includes("sdg") || m.toLowerCase().includes("sustainable"));
+  const sustainabilityBadge = hasSustainability ? `<span class="tag" style="background:#e8f5e9;color:#2e7d32;font-size:0.7rem;padding:2px 6px;margin-bottom:8px">SDG-12</span>` : "";
   return `<div class="card">
       <span class="${tagClass}">${c.level}</span>
+      ${sustainabilityBadge}
       <h3>${c.title}</h3>
       <div class="price">${cur} ${c.fee} <small>one-time</small></div>
       <p style="color:var(--muted);font-size:.92rem">${c.description}</p>
@@ -127,10 +130,10 @@ function renderCatalog() {
   $("courseGrid").innerHTML = CONTENT.courses.map(courseCard).join("");
   $("homeCourseGrid").innerHTML = CONTENT.courses.map(courseCard).join("");
   $("videoGrid").innerHTML = CONTENT.videos.map(videoCard).join("");
-  $("rndGrid").innerHTML = CONTENT.rndProjects.map((p) => `
-    <div class="card"><span class="tag">R&D Project</span>
-      <h3>${p.title}</h3><p>${p.description}</p>
-      <p style="color:var(--muted);font-size:.9rem">Lead: ${p.lead}</p></div>`).join("");
+  $("rndGrid").innerHTML = CONTENT.rndProjects.map((p) => {
+    const ecoBadge = p.title.toLowerCase().includes("eco") || p.description.toLowerCase().includes("eco") || p.title.toLowerCase().includes("solar") || p.description.toLowerCase().includes("solar") ? `<span class="tag" style="background:#e8f5e9;color:#2e7d32;font-size:0.7rem;padding:2px 6px;margin-bottom:8px">Eco</span>` : "";
+    return `<div class="card"><span class="tag">R&D Project</span>${ecoBadge}<h3>${p.title}</h3><p>${p.description}</p><p style="color:var(--muted);font-size:.9rem">Lead: ${p.lead}</p></div>`;
+  }).join("");
   $("rCourse").innerHTML = CONTENT.courses.map((c) =>
     `<option value="${c.id}">${c.title} – ${CONTENT.currency} ${c.fee}</option>`).join("");
   $("intMinScore").textContent = CONTENT.internship.minScore + "%";
