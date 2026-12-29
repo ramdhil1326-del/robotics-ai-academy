@@ -1,0 +1,37 @@
+# RoboTech Academy — AI Agent Friendly Manifest
+# Base URL: http://localhost:8080 (or deployed host)
+
+## About
+Robotics training academy (Basic/Intermediate/Advanced) with exams, certificates and internships.
+Eco-friendly, low-cost, SDG-12 aligned.
+
+## Public API (no auth)
+GET  /api/courses           – list all courses with fees
+GET  /api/courses/{id}      – single course
+GET  /api/content           – full catalogue (courses, videos, R&D projects, internship policy)
+GET  /api/health            – liveness probe (status: UP)
+GET  /api/agent             – machine-readable manifest (JSON)
+POST /api/assistant         – live AI assistant (public, stateless Q&A:
+                               {"message": "..."} → {"answer", "followUps"})
+
+## Authenticated API (session + CSRF)
+POST /api/auth/register     – register student
+POST /api/auth/login        – login (creates session + XSRF-TOKEN cookie)
+POST /api/auth/logout       – logout
+POST /api/me/enrollments    – enroll in a course (payment: "pay later" or "pay now")
+POST /api/me/enrollments/{id}/mark-paid – mark enrollment as paid
+GET  /api/me/exam/{courseId} – fetch exam paper (answers stripped)
+POST /api/me/exam/{courseId} – submit answers (list of indices)
+GET  /api/me/internship/eligibility – internship eligibility
+POST /api/me/internship     – claim internship
+
+## CSRF flow
+1. GET /api/courses (or any public GET) – server sets XSRF-TOKEN cookie.
+2. For mutating calls, echo cookie value in X-XSRF-TOKEN header.
+3. Session cookie (JSESSIONID) is sent automatically.
+
+## Key facts
+- Pass mark: 70%
+- Internship: score >= 80%, 12-week duration
+- Currency: USD
+- Courses: Basic ($149/6wk, 7 exam Qs), Intermediate ($349/10wk, 6 Qs), Advanced ($599/12wk, 6 Qs)

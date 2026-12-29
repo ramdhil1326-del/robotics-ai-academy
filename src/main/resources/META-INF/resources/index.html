@@ -52,6 +52,9 @@
   <div class="wrap">
     <h1>Courses &amp; Fees</h1>
     <p>Three levels of robotics classes. Enroll through the Register page.</p>
+    <p class="notice" style="background:#e8f5e9;border-left:4px solid var(--ok);margin:20px 0;padding:12px 16px;font-size:0.92rem">
+      <strong>New:</strong> Sustainable design modules integrated into every level (SDG-12 checklist). Capstone projects focus on upcycled/recycled robot designs.
+    </p>
     <div class="grid" id="courseGrid"></div>
   </div>
 </section>
@@ -138,6 +141,9 @@
     <h1>R&amp;D Laboratory</h1>
     <p>Our in-house research lab is where students and engineers work on real robotics problems. Projects run in teams of 3 to 5 under a mentor, and the best results are shared with industry partners.</p>
     <div class="grid" id="rndGrid"></div>
+    <div class="notice" style="background:#e8f5e9;border-left:4px solid var(--ok);margin:12px 0;padding:12px 16px;font-size:0.92rem">
+      <strong>Eco-R&amp;D:</strong> Projects focus on energy-efficient perception, solar charging, and waste-sorting robots using upcycled materials.
+    </div>
     <div class="notice">Lab facilities: robotics workshop, motion capture area, 3D printing and PCB fabrication, and a GPU workstation for AI training. Students enrolled in any course can request lab access from the My Account page after payment is confirmed.</div>
   </div>
 </section>
@@ -147,6 +153,9 @@
   <div class="wrap" style="max-width:860px">
     <h1>Internship Program</h1>
     <p>Top-performing students are invited to a paid R&amp;D internship in our lab. Eligibility is based on exam results.</p>
+    <div class="notice" style="background:#e8f5e9;border-left:4px solid var(--ok);margin:12px 0;padding:12px 16px;font-size:0.92rem">
+      <strong>Sustainability-track:</strong> Projects involving energy-efficient perception, solar charging, or waste-sorting robots are encouraged.
+    </div>
     <div class="card" style="margin-top:20px">
       <h3>Eligibility</h3>
       <p>You must have passed at least one course with a score of <strong><span id="intMinScore">80%</span> or higher</strong>. Your progress is checked against your exam results in My Account.</p>
@@ -160,6 +169,23 @@
 <footer>
   <div class="wrap">© <span id="yr"></span> <span id="footName">RoboTech Academy</span> · Robotics Classes · Contact: <span id="contact">info@yourdomain.com</span></div>
 </footer>
+
+<!-- Live AI assistant -->
+<div id="chatWidget">
+  <div id="chatPanel">
+    <div class="chat-head">
+      <strong><span id="chatName">RoboTech Assistant</span> · Live AI Agent</strong>
+      <button id="chatClose" type="button" aria-label="Close assistant">✕</button>
+    </div>
+    <div id="chatMsgs"></div>
+    <div id="chatChips"></div>
+    <form id="chatForm">
+      <input id="chatInput" type="text" placeholder="Ask about fees, exams, internship…" autocomplete="off" required>
+      <button class="btn small blue" type="submit">Send</button>
+    </form>
+  </div>
+  <button id="chatBtn" type="button" aria-label="Ask our AI assistant">💬</button>
+</div>
 
 <script src="app.js"></script>
 </body>

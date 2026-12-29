@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    # Build + test on any of these branches. The Pages deploy below is
+    # gated to the same set (see the deploy-ui "if").
+    branches: [main, master, eco-sdg12-modules]
   pull_request:
   workflow_dispatch:
 
@@ -33,7 +35,11 @@ jobs:
   deploy-ui:
     name: Deploy UI to GitHub Pages
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request'
+    # Publish the branch's UI to GitHub Pages: default branches plus the
+    # feature branch in flight. A feature-branch push publishes that branch's
+    # UI until the next push to a default branch. Kept on one line because
+    # GitHub's job-level "if" expression parser rejects multi-line scalars.
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/eco-sdg12-modules')
     permissions:
       contents: read
       pages: write
@@ -57,6 +63,20 @@ jobs:
           name: github-pages
           path: src/main/resources/META-INF/resources
 
+      # deploy-pages occasionally can't see the Pages artifact it just
+      # uploaded (a transient artifact-lookup race that surfaces as "No
+      # artifacts named 'github-pages' were found"). The first attempt is
+      # allowed to fail (continue-on-error); a single retried attempt after a
+      # short wait recovers from that without failing the whole publish.
       - name: Deploy to GitHub Pages
         id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before Pages retry
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 20
+
+      - name: Deploy to GitHub Pages (retry)
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
